@@ -423,8 +423,9 @@ export class App {
       this.dialog.open<NewDiagramDialog, unknown, NewDiagramResult>(NewDiagramDialog).afterClosed(),
     );
     if (!result || !(await this.guardUnsaved())) return;
-    if (result === 'blank') this.ws.newBlank();
-    else this.ws.newFromTemplate(result.languageId, result.diagramType);
+    if (result.projectId !== this.projects.activeId()) this.projects.setActive(result.projectId);
+    if (result.kind === 'blank') this.ws.newBlank(result.projectId);
+    else this.ws.newFromTemplate(result.languageId, result.diagramType, result.projectId);
     if (this.overlayLibrary()) this.libraryOpen.set(false);
     this.focusEditor();
   }

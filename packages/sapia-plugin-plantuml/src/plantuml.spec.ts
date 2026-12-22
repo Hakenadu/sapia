@@ -173,6 +173,42 @@ describe('tokenizer', () => {
     const s = plantUmlTokenizer.tokenizeLine('@startmindmap', plantUmlTokenizer.startState()).state;
     expect(types('** Branch', s)).toEqual(['operator:**', 'heading: Branch']);
   });
+  it('highlights multi-line notes and end note consistently', () => {
+    const lines = (src: string) => {
+      let state = plantUmlTokenizer.startState();
+      return src.split('\n').map((line) => {
+        const r = plantUmlTokenizer.tokenizeLine(line, state);
+        state = r.state;
+        return r.tokens.map((tk) => `${tk.type}:${line.slice(tk.from, tk.to)}`);
+      });
+    };
+    expect(lines('note left\n\n  if A -> B\nend note\nAlice -> Bob')).toEqual([
+      ['keyword:note', 'keyword:left'],
+      [],
+      ['label:  if A -> B'],
+      ['keyword:end note'],
+      ['name:Alice', 'arrow:->', 'name:Bob'],
+    ]);
+    expect(lines('rnote over Alice\n  detail\nend rnote')).toEqual([
+      ['keyword:rnote', 'keyword:over', 'name:Alice'],
+      ['label:  detail'],
+      ['keyword:end rnote'],
+    ]);
+    expect(lines('note over Alice, Bob : single line\nAlice -> Bob')).toEqual([
+      ['keyword:note', 'keyword:over', 'name:Alice', 'punctuation:,', 'name:Bob', 'label:: single line'],
+      ['name:Alice', 'arrow:->', 'name:Bob'],
+    ]);
+    expect(lines('note "Floating" as N1\nAlice -> Bob')).toEqual([
+      ['keyword:note', 'string:"Floating"', 'keyword:as', 'name:N1'],
+      ['name:Alice', 'arrow:->', 'name:Bob'],
+    ]);
+    expect(lines('end note\nend legend\nend ref\nend')).toEqual([
+      ['keyword:end note'],
+      ['keyword:end legend'],
+      ['controlKeyword:end ref'],
+      ['controlKeyword:end'],
+    ]);
+  });
 });
 
 describe('rendering helpers', () => {

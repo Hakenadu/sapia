@@ -41,6 +41,7 @@ export const plantUmlTokenizer = createRuleTokenizer({
   onLineStart(line, state) {
     if (/^\s*@start(mindmap|wbs)\b/i.test(line)) return 'tree';
     if (/^\s*@startuml\b/i.test(line) && state === 'tree') return 'root';
+    if (state === 'noteHeader') return 'noteBody';
     return undefined;
   },
   states: {
@@ -58,7 +59,9 @@ export const plantUmlTokenizer = createRuleTokenizer({
       },
       { match: /<\|?|\|>/, token: 'arrow' },
       { match: words(DECLARATION_KEYWORDS), token: 'definitionKeyword', lineStart: true, next: 'afterKeyword' },
-      { match: /note\b/i, token: 'keyword', lineStart: true, next: 'afterArrow' },
+      { match: /(?:floating\s+)?(?:r?note|hnote)\b/i, token: 'keyword', lineStart: true, next: 'noteHeader' },
+      { match: /end\s*(?:r?h?note|legend|title|header|footer|box)\b/i, token: 'keyword', lineStart: true },
+      { match: /end\s+ref\b/i, token: 'controlKeyword', lineStart: true },
       { match: words(CONTROL_KEYWORDS), token: 'controlKeyword', lineStart: true },
       { match: words(OTHER_KEYWORDS), token: 'keyword', lineStart: true },
       { match: /(?:as|of|over|extends|implements|order|on|link)\b/, token: 'keyword' },
@@ -89,6 +92,23 @@ export const plantUmlTokenizer = createRuleTokenizer({
       { match: /[\w.@]+/, token: 'name' },
       { match: /[{}()[\]]/, token: 'bracket' },
       { match: /,/, token: 'punctuation' },
+    ],
+    noteHeader: [
+      { match: /"(?:[^"\\]|\\.)*"(?=\s+as\b)/i, token: 'string', next: '@pop' },
+      ...common,
+      { match: /:\s?.*$/, token: 'label', next: '@pop' },
+      { match: /\[\*\]/, token: 'definitionKeyword' },
+      { match: /\[[^\]\n]+\]/, token: 'definition' },
+      { match: /\([^()\n]+\)/, token: 'definition' },
+      { match: /(?:left|right|top|bottom|of|over|on|link|as)\b/i, token: 'keyword' },
+      { match: /[\w.@]+/, token: 'name' },
+      { match: /[{}()[\]]/, token: 'bracket' },
+      { match: /,/, token: 'punctuation' },
+    ],
+    noteBody: [
+      { match: /end\s*r?h?note\b/i, token: 'keyword', lineStart: true, next: '@pop' },
+      { match: /@(?:start|end)\w+/, token: 'meta', lineStart: true, next: '@pop' },
+      { match: /.+/, token: 'label' },
     ],
     tree: [
       ...common,
