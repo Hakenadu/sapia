@@ -425,7 +425,7 @@ export class App {
     if (!result || !(await this.guardUnsaved())) return;
     if (result === 'blank') this.ws.newBlank();
     else this.ws.newFromTemplate(result.languageId, result.diagramType);
-    this.libraryOpen.set(false);
+    if (this.overlayLibrary()) this.libraryOpen.set(false);
     this.focusEditor();
   }
 
@@ -434,7 +434,12 @@ export class App {
     const same = diagram.id === this.ws.id() && projectId === this.ws.projectId();
     if (!same && !(await this.guardUnsaved())) return;
     if (!same) await this.ws.openDiagram(diagram.id, projectId);
-    this.libraryOpen.set(false);
+    if (this.overlayLibrary()) this.libraryOpen.set(false);
+    this.focusEditor();
+  }
+
+  protected focusDraft(): void {
+    if (this.overlayLibrary()) this.libraryOpen.set(false);
     this.focusEditor();
   }
 
