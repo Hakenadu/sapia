@@ -98,7 +98,7 @@ import { ProjectIcon } from '../ui/project-icon';
 
     <div class="list">
       @if (draftHere()) {
-        <div class="item draft current" role="button" tabindex="0" (click)="closed.emit()" (keydown)="onDraftKeydown($event)">
+        <div class="item draft current" role="button" tabindex="0" (click)="draftSelected.emit()" (keydown)="onDraftKeydown($event)">
           <sapia-language-badge [languageId]="workspace.language()?.id" [name]="workspace.language()?.name" [size]="34" />
           <div class="meta">
             <div class="name">{{ workspace.name() }}</div>
@@ -162,6 +162,7 @@ export class LibraryPanel {
   protected readonly t = this.i18n.t;
 
   readonly opened = output<StoredDiagramMeta>();
+  readonly draftSelected = output<void>();
   readonly deleted = output<StoredDiagramMeta>();
   readonly moved = output<{ diagram: StoredDiagramMeta; to: string }>();
   readonly createProject = output<void>();
@@ -198,7 +199,7 @@ export class LibraryPanel {
   }
 
   protected onDraftKeydown(event: KeyboardEvent): void {
-    if (this.isActivationKey(event)) this.closed.emit();
+    if (this.isActivationKey(event)) this.draftSelected.emit();
   }
 
   protected onDiagramKeydown(event: KeyboardEvent, diagram: StoredDiagramMeta): void {
