@@ -98,7 +98,7 @@ import { ProjectIcon } from '../ui/project-icon';
 
     <div class="list">
       @if (draftHere()) {
-        <div class="item draft current" role="button" tabindex="0" (click)="closed.emit()" (keydown.enter)="closed.emit()">
+        <div class="item draft current" role="button" tabindex="0" (click)="closed.emit()" (keydown)="onDraftKeydown($event)">
           <sapia-language-badge [languageId]="workspace.language()?.id" [name]="workspace.language()?.name" [size]="34" />
           <div class="meta">
             <div class="name">{{ workspace.name() }}</div>
@@ -107,7 +107,7 @@ import { ProjectIcon } from '../ui/project-icon';
         </div>
       }
       @for (diagram of filtered(); track diagram.id) {
-        <div class="item" [class.current]="diagram.id === workspace.id() && workspace.projectId() === projects.activeId()" role="button" tabindex="0" (click)="opened.emit(diagram)" (keydown.enter)="opened.emit(diagram)">
+        <div class="item" [class.current]="diagram.id === workspace.id() && workspace.projectId() === projects.activeId()" role="button" tabindex="0" (click)="opened.emit(diagram)" (keydown)="onDiagramKeydown($event, diagram)">
           <sapia-language-badge [languageId]="diagram.languageId" [name]="languageName(diagram.languageId)" [size]="34" />
           <div class="meta">
             <div class="name">{{ diagram.name }}</div>
@@ -195,5 +195,20 @@ export class LibraryPanel {
 
   protected languageName(id: string | undefined): string | undefined {
     return this.sapia.core.languages.get(id)?.name;
+  }
+
+  protected onDraftKeydown(event: KeyboardEvent): void {
+    if (this.isActivationKey(event)) this.closed.emit();
+  }
+
+  protected onDiagramKeydown(event: KeyboardEvent, diagram: StoredDiagramMeta): void {
+    if (this.isActivationKey(event)) this.opened.emit(diagram);
+  }
+
+  private isActivationKey(event: KeyboardEvent): boolean {
+    if (event.target !== event.currentTarget) return false;
+    if (event.key !== 'Enter' && event.key !== ' ') return false;
+    event.preventDefault();
+    return true;
   }
 }
