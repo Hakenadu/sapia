@@ -186,8 +186,8 @@ export class WorkspaceService {
   }
 
   // -- documents -----------------------------------------------------------
-  newBlank(): void {
-    this.open(null, this.i18n.t('doc.untitled'), '', null);
+  newBlank(projectId = this.projects.activeId()): void {
+    this.open(null, this.i18n.t('doc.untitled'), '', null, projectId);
   }
 
   /** Opens a diagram received through a share link as a new, unsaved document. */
@@ -197,11 +197,11 @@ export class WorkspaceService {
     this.savedSource.set(null);
   }
 
-  newFromTemplate(languageId: string, diagramType: string): boolean {
+  newFromTemplate(languageId: string, diagramType: string, projectId = this.projects.activeId()): boolean {
     const language = this.sapia.core.languages.get(languageId);
     const template = language?.diagramTypes.find((t) => t.id === diagramType)?.template;
     if (!language || !template) return false;
-    this.open(null, this.i18n.diagramType(diagramType), template, null);
+    this.open(null, this.i18n.diagramType(diagramType), template, null, projectId);
     return true;
   }
 

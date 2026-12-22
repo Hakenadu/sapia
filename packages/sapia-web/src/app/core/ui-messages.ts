@@ -190,6 +190,9 @@ export const uiMessagesEn: Messages = {
   'new.subtitle': 'Start from a template or with an empty document.',
   'new.blank': 'Blank',
   'new.blankHint': 'Empty document',
+  'new.project': 'Project',
+  'new.projectHint': 'Choose the project for the new diagram',
+  'new.projectCaption': 'Create in project',
 
   'confirm.unsaved.title': 'Discard unsaved changes?',
   'confirm.unsaved.text': '“{name}” has changes that are not saved to the library.',
@@ -614,6 +617,9 @@ export const uiMessagesDe: Messages = {
   'new.subtitle': 'Starte mit einer Vorlage oder einem leeren Dokument.',
   'new.blank': 'Leer',
   'new.blankHint': 'Leeres Dokument',
+  'new.project': 'Projekt',
+  'new.projectHint': 'Projekt für das neue Diagramm wählen',
+  'new.projectCaption': 'In Projekt erstellen',
 
   'confirm.unsaved.title': 'Ungespeicherte Änderungen verwerfen?',
   'confirm.unsaved.text': '„{name}“ enthält Änderungen, die noch nicht in der Bibliothek gespeichert sind.',
